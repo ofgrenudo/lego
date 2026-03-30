@@ -23,6 +23,7 @@ const (
 	envNamespace = "ADDNS_"
 
 	EnvNameserver         = envNamespace + "NAMESERVER"  // dc01.example.com or dc01.example.com:53
+	EnvZone               = envNamespace + "ZONE"        // explicit zone apex, e.g. home.unorthodoxdev.net.
 	EnvRealm              = envNamespace + "REALM"       // EXAMPLE.COM (optional if host realm discovery works)
 	EnvUsername           = envNamespace + "USERNAME"    // optional if using ambient creds
 	EnvPassword           = envNamespace + "PASSWORD"    // avoid if possible; prefer keytab
@@ -38,6 +39,7 @@ var _ challenge.ProviderTimeout = (*DNSProvider)(nil)
 
 type Config struct {
 	Nameserver string
+	Zone       string
 
 	Realm      string
 	Username   string
@@ -73,6 +75,7 @@ func NewDNSProvider() (*DNSProvider, error) {
 
 	cfg := NewDefaultConfig()
 	cfg.Nameserver = values[EnvNameserver]
+	cfg.Zone = env.GetOrDefaultString(EnvZone, "")
 	cfg.Realm = env.GetOrDefaultString(EnvRealm, "")
 	cfg.Username = env.GetOrDefaultString(EnvUsername, "")
 	cfg.Password = env.GetOrDefaultString(EnvPassword, "")
@@ -96,6 +99,10 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		} else {
 			return nil, fmt.Errorf("addns: %w", err)
 		}
+	}
+
+	if config.Zone != "" {
+		config.Zone = dns.Fqdn(config.Zone)
 	}
 
 	// Enforce stronger auth hygiene:
@@ -137,11 +144,17 @@ func (d *DNSProvider) CleanUp(domain, token, keyAuth string) error {
 }
 
 func (d *DNSProvider) changeRecord(action, fqdn, value string, ttl int) error {
-	// Discover zone using the target DNS server, same general pattern as lego RFC2136.
-	zone, err := dns01.FindZoneByFqdnCustom(fqdn, []string{d.config.Nameserver})
-	if err != nil {
-		return fmt.Errorf("find zone: %w", err)
+	var zone string
+	if d.config.Zone != "" {
+		zone = d.config.Zone
+	} else {
+		var err error
+		zone, err = dns01.FindZoneByFqdnCustom(fqdn, []string{d.config.Nameserver})
+		if err != nil {
+			return fmt.Errorf("find zone: %w", err)
+		}
 	}
+	zone = dns.Fqdn(zone)
 
 	rrs := []dns.RR{
 		&dns.TXT{
@@ -179,12 +192,12 @@ func (d *DNSProvider) changeRecord(action, fqdn, value string, ttl int) error {
 		return fmt.Errorf("create GSS-TSIG client: %w", err)
 	}
 	defer gssClient.Close()
+	defer func() {
+		_ = gssClient.DeleteContext(keyName)
+	}()
 
-	// Permit both standard HMAC TSIG and GSS-TSIG algorithms, though we use GSS here.
-	dnsClient.TsigProvider = adtsig.MultiProvider(
-		adtsig.HMAC{}, // harmless fallback
-		gssClient,
-	)
+	// Use the GSS provider directly, as in the library example.
+	dnsClient.TsigProvider = gssClient
 
 	msg.SetTsig(keyName, adtsig.GSS, 300, time.Now().Unix())
 
@@ -206,16 +219,13 @@ func (d *DNSProvider) newGSSClient(dnsClient *dns.Client) (*gss.Client, string, 
 		return nil, "", err
 	}
 
-	host := d.config.Nameserver
+	server := d.config.Nameserver
 
-	// Prefer keytab auth.
 	if d.config.KeytabPath != "" {
-		// Depending on your exact bodgit/tsig version, the helper name can vary.
-		// Common pattern is a keytab-based context negotiation helper.
 		keyName, _, err := gssClient.NegotiateContextWithKeytab(
-			host,
-			d.config.Username,
+			server,
 			d.config.Realm,
+			d.config.Username,
 			d.config.KeytabPath,
 		)
 		if err != nil {
@@ -226,9 +236,9 @@ func (d *DNSProvider) newGSSClient(dnsClient *dns.Client) (*gss.Client, string, 
 	}
 
 	keyName, _, err := gssClient.NegotiateContextWithCredentials(
-		host,
-		d.config.Username,
+		server,
 		d.config.Realm,
+		d.config.Username,
 		d.config.Password,
 	)
 	if err != nil {
