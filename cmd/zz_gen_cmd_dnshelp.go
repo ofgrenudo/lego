@@ -14,7 +14,6 @@ func allDNSCodes() string {
 	providers := []string{
 		"acme-dns",
 		"active24",
-		"addns",
 		"alidns",
 		"aliesa",
 		"allinkl",
@@ -163,6 +162,7 @@ func allDNSCodes() string {
 		"regfish",
 		"regru",
 		"rfc2136",
+		"rfc3645",
 		"rimuhosting",
 		"route53",
 		"safedns",
@@ -255,31 +255,6 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/active24`)
-
-	case "addns":
-		// generated from: providers/dns/addns/addns.toml
-		ew.writeln(`Configuration for Active Directory DNS (GSS-TSIG).`)
-		ew.writeln(`Code:	'addns'`)
-		ew.writeln(`Since:	'v4.XX.X'`)
-		ew.writeln()
-
-		ew.writeln(`Credentials:`)
-		ew.writeln(`	- "ADDNS_KEYTAB_FILE":	Path to Kerberos keytab file (recommended)`)
-		ew.writeln(`	- "ADDNS_NAMESERVER":	DNS server (domain controller), e.g. dc01.example.com or dc01.example.com:53`)
-		ew.writeln(`	- "ADDNS_PASSWORD":	Kerberos password (not recommended; use keytab instead)`)
-		ew.writeln(`	- "ADDNS_REALM":	Kerberos realm (e.g. EXAMPLE.COM)`)
-		ew.writeln(`	- "ADDNS_USERNAME":	Kerberos username (required if not using ambient credentials)`)
-		ew.writeln()
-
-		ew.writeln(`Additional Configuration:`)
-		ew.writeln(`	- "ADDNS_DNS_TIMEOUT":	DNS request timeout in seconds (Default: 10)`)
-		ew.writeln(`	- "ADDNS_POLLING_INTERVAL":	Time between DNS propagation checks in seconds`)
-		ew.writeln(`	- "ADDNS_PROPAGATION_TIMEOUT":	Maximum wait time for DNS propagation in seconds`)
-		ew.writeln(`	- "ADDNS_SEQUENCE_INTERVAL":	Time between sequential requests in seconds`)
-		ew.writeln(`	- "ADDNS_TTL":	TTL of the TXT record in seconds (Default: 120)`)
-
-		ew.writeln()
-		ew.writeln(`More information: https://go-acme.github.io/lego/dns/addns`)
 
 	case "alidns":
 		// generated from: providers/dns/alidns/alidns.toml
@@ -3454,6 +3429,31 @@ func displayDNSHelp(w io.Writer, name string) error {
 
 		ew.writeln()
 		ew.writeln(`More information: https://go-acme.github.io/lego/dns/rfc2136`)
+
+	case "rfc3645":
+		// generated from: providers/dns/rfc3645/rfc3645.toml
+		ew.writeln(`Configuration for RFC3645 (GSS-TSIG).`)
+		ew.writeln(`Code:	'rfc3645'`)
+		ew.writeln(`Since:	'v4.XX.X'`)
+		ew.writeln()
+
+		ew.writeln(`Credentials:`)
+		ew.writeln(`	- "RFC3645_KEYTAB_FILE":	Path to Kerberos keytab file (recommended)`)
+		ew.writeln(`	- "RFC3645_NAMESERVER":	DNS server (domain controller), e.g. dc01.example.com or dc01.example.com:53`)
+		ew.writeln(`	- "RFC3645_PASSWORD":	Kerberos password (not recommended; use keytab instead)`)
+		ew.writeln(`	- "RFC3645_REALM":	Kerberos realm (e.g. EXAMPLE.COM)`)
+		ew.writeln(`	- "RFC3645_USERNAME":	Kerberos username (required if not using ambient credentials)`)
+		ew.writeln()
+
+		ew.writeln(`Additional Configuration:`)
+		ew.writeln(`	- "RFC3645_DNS_TIMEOUT":	DNS request timeout in seconds (Default: 10)`)
+		ew.writeln(`	- "RFC3645_POLLING_INTERVAL":	Time between DNS propagation checks in seconds`)
+		ew.writeln(`	- "RFC3645_PROPAGATION_TIMEOUT":	Maximum wait time for DNS propagation in seconds`)
+		ew.writeln(`	- "RFC3645_SEQUENCE_INTERVAL":	Time between sequential requests in seconds`)
+		ew.writeln(`	- "RFC3645_TTL":	TTL of the TXT record in seconds (Default: 120)`)
+
+		ew.writeln()
+		ew.writeln(`More information: https://go-acme.github.io/lego/dns/rfc3645`)
 
 	case "rimuhosting":
 		// generated from: providers/dns/rimuhosting/rimuhosting.toml

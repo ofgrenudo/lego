@@ -1,0 +1,33 @@
+Name = "RFC3645 (GSS-TSIG)"
+Description = '''Microsoft Active Directory DNS provider using RFC2136 dynamic updates authenticated with Kerberos RFC3645 (GSS-TSIG).'''
+URL = "https://learn.microsoft.com/en-us/windows-server/networking/dns/dynamic-update"
+Code = "rfc3645"
+Since = "v4.XX.X"
+
+Example = '''
+RFC3645_NAMESERVER="dc01.example.com" \
+RFC3645_KEYTAB_FILE="/etc/krb5.keytab" \
+RFC3645_USERNAME="svc_acme" \
+RFC3645_REALM="EXAMPLE.COM" \
+lego --dns rfc3645 -d '*.example.com' -d example.com run
+'''
+
+[Configuration]
+
+  [Configuration.Credentials]
+    RFC3645_NAMESERVER = "DNS server (domain controller), e.g. dc01.example.com or dc01.example.com:53"
+    RFC3645_KEYTAB_FILE = "Path to Kerberos keytab file (recommended)"
+    RFC3645_USERNAME = "Kerberos username (required if not using ambient credentials)"
+    RFC3645_PASSWORD = "Kerberos password (not recommended; use keytab instead)"
+    RFC3645_REALM = "Kerberos realm (e.g. EXAMPLE.COM)"
+
+  [Configuration.Additional]
+    RFC3645_TTL = "TTL of the TXT record in seconds (Default: 120)"
+    RFC3645_PROPAGATION_TIMEOUT = "Maximum wait time for DNS propagation in seconds"
+    RFC3645_POLLING_INTERVAL = "Time between DNS propagation checks in seconds"
+    RFC3645_SEQUENCE_INTERVAL = "Time between sequential requests in seconds"
+    RFC3645_DNS_TIMEOUT = "DNS request timeout in seconds (Default: 10)"
+
+[Links]
+  Documentation = "https://learn.microsoft.com/en-us/windows-server/networking/dns/dynamic-update"
+  GSS-TSIG = "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gssa/"

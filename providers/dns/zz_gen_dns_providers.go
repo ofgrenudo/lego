@@ -8,7 +8,6 @@ import (
 	"github.com/go-acme/lego/v4/challenge"
 	"github.com/go-acme/lego/v4/providers/dns/acmedns"
 	"github.com/go-acme/lego/v4/providers/dns/active24"
-	"github.com/go-acme/lego/v4/providers/dns/addns"
 	"github.com/go-acme/lego/v4/providers/dns/alidns"
 	"github.com/go-acme/lego/v4/providers/dns/aliesa"
 	"github.com/go-acme/lego/v4/providers/dns/allinkl"
@@ -157,6 +156,7 @@ import (
 	"github.com/go-acme/lego/v4/providers/dns/regfish"
 	"github.com/go-acme/lego/v4/providers/dns/regru"
 	"github.com/go-acme/lego/v4/providers/dns/rfc2136"
+	"github.com/go-acme/lego/v4/providers/dns/rfc3645"
 	"github.com/go-acme/lego/v4/providers/dns/rimuhosting"
 	"github.com/go-acme/lego/v4/providers/dns/route53"
 	"github.com/go-acme/lego/v4/providers/dns/safedns"
@@ -209,8 +209,6 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return acmedns.NewDNSProvider()
 	case "active24":
 		return active24.NewDNSProvider()
-	case "addns":
-		return addns.NewDNSProvider()
 	case "alidns":
 		return alidns.NewDNSProvider()
 	case "aliesa":
@@ -507,6 +505,8 @@ func NewDNSChallengeProviderByName(name string) (challenge.Provider, error) {
 		return regru.NewDNSProvider()
 	case "rfc2136":
 		return rfc2136.NewDNSProvider()
+	case "rfc3645":
+		return rfc3645.NewDNSProvider()
 	case "rimuhosting":
 		return rimuhosting.NewDNSProvider()
 	case "route53":

@@ -1,7 +1,7 @@
-// Package addns implements a DNS provider for solving the DNS-01 challenge
+// Package RFC3645 implements a DNS provider for solving the DNS-01 challenge
 // against Microsoft Active Directory / Windows DNS using RFC2136 updates
 // authenticated with GSS-TSIG (Kerberos).
-package addns
+package rfc3645
 
 import (
 	"errors"
@@ -18,9 +18,11 @@ import (
 	"github.com/miekg/dns"
 )
 
+const ProviderName = "rfc3645"
+
 // Environment variables.
 const (
-	envNamespace = "ADDNS_"
+	envNamespace = "RFC3645_"
 
 	EnvNameserver         = envNamespace + "NAMESERVER"  // dc01.example.com or dc01.example.com:53
 	EnvZone               = envNamespace + "ZONE"        // explicit zone apex, e.g. home.unorthodoxdev.net.
@@ -70,7 +72,7 @@ type DNSProvider struct {
 func NewDNSProvider() (*DNSProvider, error) {
 	values, err := env.Get(EnvNameserver)
 	if err != nil {
-		return nil, fmt.Errorf("addns: %w", err)
+		return nil, fmt.Errorf("RFC3645: %w", err)
 	}
 
 	cfg := NewDefaultConfig()
@@ -86,10 +88,11 @@ func NewDNSProvider() (*DNSProvider, error) {
 
 func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 	if config == nil {
-		return nil, errors.New("addns: the configuration of the DNS provider is nil")
+		return nil, errors.New("RFC3645: the configuration of the DNS provider is nil")
 	}
 	if config.Nameserver == "" {
-		return nil, errors.New("addns: nameserver missing")
+		return nil, errors.New("RFC3645: nameserver missing")
+
 	}
 
 	// Append default port if omitted.
@@ -97,7 +100,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 		if strings.Contains(err.Error(), "missing port") {
 			config.Nameserver = net.JoinHostPort(config.Nameserver, "53")
 		} else {
-			return nil, fmt.Errorf("addns: %w", err)
+			return nil, fmt.Errorf("RFC3645: %w", err)
 		}
 	}
 
@@ -109,7 +112,7 @@ func NewDNSProviderConfig(config *Config) (*DNSProvider, error) {
 	// - prefer keytab
 	// - only fall back to password if explicitly configured
 	if config.KeytabPath == "" && (config.Username == "" || config.Password == "") {
-		return nil, errors.New("addns: supply ADDNS_KEYTAB_FILE or ADDNS_USERNAME and ADDNS_PASSWORD")
+		return nil, errors.New("RFC3645: supply ADDNS_KEYTAB_FILE or ADDNS_USERNAME and ADDNS_PASSWORD")
 	}
 
 	return &DNSProvider{config: config}, nil
@@ -127,7 +130,7 @@ func (d *DNSProvider) Present(domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(domain, keyAuth)
 
 	if err := d.changeRecord("INSERT", info.EffectiveFQDN, info.Value, d.config.TTL); err != nil {
-		return fmt.Errorf("addns: failed to insert: %w", err)
+		return fmt.Errorf("RFC3645: failed to insert: %w", err)
 	}
 
 	return nil
@@ -137,7 +140,7 @@ func (d *DNSProvider) CleanUp(domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(domain, keyAuth)
 
 	if err := d.changeRecord("REMOVE", info.EffectiveFQDN, info.Value, d.config.TTL); err != nil {
-		return fmt.Errorf("addns: failed to remove: %w", err)
+		return fmt.Errorf("RFC3645: failed to remove: %w", err)
 	}
 
 	return nil
